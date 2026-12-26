@@ -1,0 +1,23 @@
+# Built page: python3 build.py writes it
+public/index.html
+
+# Satellite tiles (Esri World Imagery): python3 tools/fetch_tiles.py downloads them
+public/tiles/
+*.part
+
+# Test screenshots
+tests/out/
+
+# Palm-mapping output, if the scripts are run inside the repo
+tools/palm-mapping/tile-cache/
+tools/palm-mapping/*.png
+tools/palm-mapping/*.npy
+tools/palm-mapping/*.json
+
+# Installed packages, caches, editor files and secrets
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.*

@@ -1,0 +1,66 @@
+<header class="top">
+ <a class="brand" href="#map" aria-label="Makhlouf Dates">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16 30c.7-5 .9-10 0-16"/><path d="M16 14C13 10 8 9 4 11"/><path d="M16 14c3-4 8-5 12-3"/><path d="M16 14c-1.5-5-.5-9 2.5-11"/><path d="M16 14c-5-1-9 2-11.5 6"/><path d="M16 14c5-1 9 2 11.5 6"/></g><circle cx="14.3" cy="16.4" r="1.7" fill="#a4511c"/><circle cx="17.6" cy="16.9" r="1.7" fill="#a4511c"/></svg>
+  <span><b>Makhlouf Dates</b><small data-t="place">Al Karameh · Medjool</small></span>
+ </a>
+ <nav class="tabs" aria-label="Sections">
+  <a href="#map" data-v="map" data-t="tabMap">Farm map</a>
+  <a href="#log" data-v="log" data-t="tabLog">Work log</a>
+  <a href="#supplies" data-v="supplies" data-t="tabSup">Supplements &amp; medicines</a>
+  <a href="#reports" data-v="reports" data-t="tabReports">Reports</a>
+  <a href="#care" data-v="care" data-t="tabCare">Care guide</a>
+ </nav>
+ <div class="tools"><span id="sync" class="sync"><span></span></span><button id="aiBtn" class="yq-btn" type="button" hidden><img class="yq-av" id="yqBtnImg" alt=""><span data-t="yqName">Yaqob</span></button><button id="langBtn" class="btn sm ghost" type="button">عربي</button></div>
+</header>
+<main>
+ <section id="v-map" class="view">
+  <div class="mapwrap">
+   <div id="map" dir="ltr" aria-label="Satellite map of the farms"></div>
+   <div class="mapui mtop">
+    <form class="search glass" id="findForm"><input id="q" type="search" autocomplete="off" data-tp="findPh" placeholder="Find palm, e.g. F1-07-15"><button data-t="go">Go</button></form>
+    <div class="seg glass" id="farmSeg"><button type="button" data-f="all" data-t="both">Both farms</button><button type="button" data-f="F1" data-t="farm1">Farm 1</button><button type="button" data-f="F2" data-t="farm2">Farm 2</button></div>
+    <label class="colorby glass"><span data-t="colour">Colour by</span><select id="colorBy"></select></label>
+    <div class="seg glass modebar" id="modebar"><button type="button" data-m="select" data-t="mSelect">Select</button><button type="button" data-m="box" data-t="mBox">Box select</button><button type="button" data-m="add" data-t="mAdd">Add palm</button></div>
+   </div>
+   <div class="mapui mbot">
+    <div id="legend" class="legend glass"></div>
+    <div class="imgdate glass" data-t="imgDate">Satellite photo © Esri, Vantor · 21 Oct 2023</div>
+   </div>
+  </div>
+  <aside id="panel" class="panel"><button class="grab" id="grab" type="button" aria-label="Resize panel"></button><div id="pbody" class="pb"></div></aside>
+ </section>
+ <section id="v-log" class="view page"><div class="in" id="logIn"></div></section>
+ <section id="v-supplies" class="view page"><div class="in" id="supIn"></div></section>
+ <section id="v-reports" class="view page"><div class="in" id="repIn"></div></section>
+ <section id="v-care" class="view page"><div class="in" id="careIn"></div></section>
+</main>
+<aside id="ai" class="yq-panel" hidden aria-label="Yaqob" data-st="ready" data-mode="talk">
+ <header class="yq-top">
+  <button type="button" class="ibtn yq-x" id="aiClose" aria-label="Close"></button>
+  <div class="yq-id"><span class="yq-face" id="yqFace"></span><span class="yq-idt"><b data-t="yqName">Yaqob</b><small id="yqSt" aria-live="polite">Your personal assistant</small></span></div>
+  <button type="button" class="btn sm yq-stop" id="yqStop" hidden data-t="stopTalk">Stop</button><span class="yq-snd" id="yqSnd" hidden></span><button type="button" class="ibtn" id="yqSpk" hidden></button><button type="button" class="ibtn" id="yqMode"></button><button type="button" class="ibtn" id="aiClear"></button><button type="button" class="ibtn" id="yqGear" aria-expanded="false" aria-controls="yqSet"></button></header>
+ <div class="yq-set" id="yqSet" hidden>
+  <div class="set-h"><h2 data-t="yqSettings">Yaqob’s settings</h2><button type="button" class="btn sm primary" id="yqSetDone" data-t="yqDone">Done</button></div>
+  <section class="set-sec"><h3 data-t="setVoice">His voice</h3><p class="hint" id="yqVoiceNote" hidden></p>
+   <div class="row2"><label class="f" id="yqEngRow" hidden><span data-t="voiceEngine">Voice to use</span><select id="yqEngSel"></select></label><label class="f" id="yqVoiceRow"><span data-t="yqVoice">Claude voice</span><select id="yqVoiceSel"></select></label></div>
+   <div class="row2"><label class="f"><span data-t="speed">Speaking speed</span><select id="yqRateSel"></select></label><label class="f" id="yqLangRow"><span data-t="myLang">I speak</span><select id="yqLangSel"></select></label></div>
+   <div class="row2" id="yqDevRow" hidden><label class="f"><span data-t="arVoice">Arabic voice</span><select id="yqArVoice"></select></label><label class="f"><span data-t="enVoice">English voice</span><select id="yqEnVoice"></select></label></div>
+   <p class="hint" id="yqTip" hidden></p>
+   <div class="acts" id="yqTestRow"><button type="button" class="btn sm" id="yqTest" data-t="hearTest">Hear Yaqob</button></div></section>
+  <section class="set-sec"><h3 data-t="setBrain">His answers</h3>
+   <label class="chk"><input type="checkbox" id="yqDeepChk"><span data-t="deepThink">Think deeper on every question (smarter, a little slower)</span></label>
+   <label class="chk"><input type="checkbox" id="yqSpkChk"><span data-t="speakAlways">Read answers aloud when I type</span></label></section>
+  <section class="set-sec"><h3 data-t="memTitle">What Yaqob remembers about you</h3><p class="hint" data-t="memSub">Only you can see this.</p><div id="yqMem"></div></section>
+  <section class="set-sec"><h3 data-t="homeTitle">Yaqob on your Home Screen</h3><p class="hint" data-t="homeSub">Open him with one tap, or say “Hey Siri, Yaqob”.</p><button type="button" class="btn sm" id="yqHomeBtn"></button></section>
+ </div>
+ <section class="yq-talk" id="yqTalk"><div class="yq-stage"><div class="yq-orb" id="yqOrb"><i class="o1"></i><i class="o2"></i><i class="o3"></i><span class="ring"></span><div class="yq-big" id="yqBig"></div></div><div class="yq-status" id="yqStatus" aria-live="polite"></div></div><div class="yq-cap" id="yqCap"></div></section>
+ <div class="ai-msgs" id="aiMsgs" aria-live="polite"></div>
+ <div class="yq-live" id="yqLive" hidden><span class="wave"><i></i><i></i><i></i><i></i></span><span id="yqLiveT" dir="auto"></span></div>
+ <div class="yq-kb" id="yqKb" hidden><div class="yq-kb-t"><span class="kbmic" id="yqKbIco"></span><span id="yqKbT"></span></div><div class="yq-kb-bar"><i id="yqKbBar"></i></div><div class="acts"><button type="button" class="btn sm primary" id="yqKbSend" data-t="sendNow">Send now</button><button type="button" class="btn sm ghost" id="yqKbCancel" data-t="cancel">Cancel</button></div></div>
+ <div id="aiAtt" class="ai-att" hidden></div>
+ <form class="ai-in" id="aiForm"><label class="ai-photo" id="aiPhotoBtn" hidden><input type="file" accept="image/*" id="aiFile" hidden><span id="yqCamIco"></span></label><textarea id="aiText" rows="1" dir="auto" placeholder="Message Yaqob…"></textarea><button type="button" class="mic" id="yqMic"></button><button class="btn primary" id="aiSend">Send</button></form>
+ <div class="yq-talkbar" id="yqTalkBar"><button type="button" class="tb-side" id="yqTbCam"><span class="tb-ic" id="yqTbCamI"></span><span data-t="photoBtn">Photo</span></button><div class="tb-mid"><button type="button" class="mic xl" id="yqTbMic"></button><small id="yqTbMicL"></small></div><button type="button" class="tb-side" id="yqTbType"><span class="tb-ic" id="yqTbTypeI"></span><span data-t="typeIt">Type</span></button></div>
+</aside>
+<div id="modal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<div id="boot" class="boot">Loading the farm map…</div>
