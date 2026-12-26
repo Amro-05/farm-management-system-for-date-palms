@@ -481,3 +481,45 @@ table.t td.n,table.t th.n{text-align:end;font-variant-numeric:tabular-nums;white
 .yq[data-face=concern] .brow-l{transform:rotate(-5deg) translateY(-.6px)}.yq[data-face=concern] .brow-r{transform:rotate(5deg) translateY(-.6px)}
 .yq.blink .eye{transform:scaleY(.08)}
 @media(prefers-reduced-motion:reduce){.yq .head,.yq .body{animation:none!important}}
+/* ---------- accounts and access ---------- */
+.role-chip{border:1px solid var(--line);background:var(--panel);color:inherit;border-radius:999px;padding:0 12px;min-height:32px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.role-chip[data-r=owner]{color:var(--green)}
+.role-chip[data-r=finance]{color:var(--date)}
+.role-chip[data-r=viewer]{color:var(--mut)}
+body.r-fin .tabs a:not([data-v=finance]),body.r-fin #aiBtn,body.r-fin #ai{display:none!important}
+body.ro-farm [data-act=log],body.ro-farm [data-act=logPalm],body.ro-farm [data-act=logSel],body.ro-farm [data-act=hsheet],body.ro-farm [data-act=hsheetSel],
+body.ro-farm [data-act=editPalm],body.ro-farm [data-act=editSel],body.ro-farm [data-act=quick],body.ro-farm [data-act=bulk],body.ro-farm [data-act=plantGap],
+body.ro-farm [data-act=undoAdd],body.ro-farm [data-act=evEdit],body.ro-farm [data-act=evDel],body.ro-farm [data-act=useProd],body.ro-farm [data-act=editProd],
+body.ro-farm [data-act=addProd],body.ro-farm [data-act=settings],body.ro-farm [data-act=mode][data-m=add],body.ro-farm #modebar [data-m=add],
+body.ro-farm label.btn:has(input[data-act=photo]),body.ro-farm .acts:has(>[data-act=quick]),body.ro-farm .card:has([data-act=bulk]){display:none!important}
+.accs{display:grid;gap:10px}
+.acc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
+.acc.me{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.acc-h{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.acc p{margin:6px 0 0}
+ol.steps{margin:6px 0 0;padding-inline-start:22px;display:grid;gap:4px}
+/* ---------- finance ---------- */
+.kpi b.pos,.t td.pos,.pos{color:var(--green)}
+.kpi b.neg,.t td.neg,.neg{color:var(--date)}
+.late,td.late,em.late{color:var(--red);font-style:normal;font-weight:600}
+.chip.paid{background:var(--greenbg);color:var(--green);border-color:transparent}
+.chip.part{background:var(--amberbg);color:var(--date);border-color:transparent}
+.chip.unpaid{background:var(--soft)}
+.chip.late{background:var(--redbg);color:var(--red);border-color:transparent}
+.tchip.fexp{background:var(--amberbg);color:var(--date)}
+.tchip.finc{background:var(--greenbg);color:var(--green)}
+.ev.fin .side{flex-direction:column;align-items:flex-end}
+.ev.fin .amt{font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ev.fin.inc .amt{color:var(--green)}
+.ev.fin.exp .amt{color:var(--date)}
+.month h3 small{display:inline-flex;gap:10px;margin-inline-start:10px;font-weight:600;font-variant-numeric:tabular-nums}
+.t tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+.fkind{border:1px solid var(--line);border-radius:12px;align-self:start}
+.fkind button{flex:1}
+.fphoto{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fphoto img{max-width:150px;max-height:150px;border-radius:8px;display:block;border:1px solid var(--line)}
+.fper{max-width:420px}
+@media(max-width:900px){.ev.fin .side{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start}}
+.kpis.fk{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:900px){.kpis.fk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kpis.fk .kpi:nth-child(3){grid-column:1/-1}}
+#finSum,#finMore{display:grid;gap:22px}

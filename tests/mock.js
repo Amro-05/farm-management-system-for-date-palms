@@ -1,16 +1,28 @@
 /* Test double of the Claude artifact platform. window.__cfg (set by an earlier init script) picks what this "device" offers:
-   {dict:bool, tts:bool, platSound:bool, ttsLangs:[...], tiers:[...]|null, images:bool, voices:bool} */
+   {dict:bool, tts:bool, platSound:bool, ttsLangs:[...], tiers:[...]|null, images:bool, voices:bool, role:'owner'|'finance'|'viewer'} */
 (()=>{const cfg=Object.assign({dict:true,tts:true,platSound:false,ttsLangs:['en','ar'],tiers:['default','complex','quick','inherit'],images:true,voices:true},window.__cfg||{});
 const store=new Map(),subs=[];let n=0;
+/* cfg.role picks who is looking: 'owner' (default), 'finance' (shared with edit access) or 'viewer' (view access).
+   Writes follow the same rules as the real database: farm records owner only, finance anyone with edit access, own private data.
+   Like the real database, a refused write rejects with invalid_argument. */
+const ROLE=cfg.role||'owner',UID={owner:'u1',finance:'u2',viewer:'u3'}[ROLE]||'u1',LVL={owner:3,finance:2,viewer:0}[ROLE]??3;
+/* levels: 0 view, 1 interact, 2 admin (edit access), 3 owner */
+const NEED={palms:3,events:3,products:3,settings:3,finance:1};
+window.__refused=[];
+const allowed=(path)=>{const top=path.split('/')[0];if(top==='data')return path.startsWith('data/users/'+UID+'/')&&LVL>0;return LVL>=(NEED[top]??2)};
+const check=(path)=>{if(!allowed(path)){window.__refused.push(path);const e=new Error('not allowed by the rules');e.code='invalid_argument';throw e}};
 const snapDoc=(path)=>{const d=store.get(path);return{id:path.split('/').pop(),exists:!!d,data:()=>d&&JSON.parse(JSON.stringify(d)),metadata:{fromCache:false,hasPendingWrites:false}}};
 const colDocs=(col)=>[...store.keys()].filter(k=>{const s=k.split('/');return s.slice(0,-1).join('/')===col}).sort().map(snapDoc);
 const notify=()=>setTimeout(()=>subs.forEach(s=>s()),0);
-const docRef=(path)=>({id:path.split('/').pop(),path,get:async()=>snapDoc(path),set:async(d)=>{store.set(path,JSON.parse(JSON.stringify(d)));notify()},update:async(d)=>{store.set(path,{...store.get(path),...d});notify()},delete:async()=>{store.delete(path);notify()},
+const docRef=(path)=>({id:path.split('/').pop(),path,get:async()=>snapDoc(path),set:async(d)=>{check(path);store.set(path,JSON.parse(JSON.stringify(d)));notify()},update:async(d)=>{check(path);store.set(path,{...store.get(path),...d});notify()},delete:async()=>{check(path);store.delete(path);notify()},
  onSnapshot:(next)=>{const f=()=>next(snapDoc(path));subs.push(f);setTimeout(f,5);return()=>{}}});
 const colRef=(path)=>({path,doc:(id)=>docRef(path+'/'+(id||('auto'+(++n)))),add:async(d)=>{const r=docRef(path+'/auto'+(++n));await r.set(d);return r},get:async()=>{const docs=colDocs(path);return{docs,size:docs.length,empty:!docs.length}},
  onSnapshot:(next)=>{const f=()=>{const docs=colDocs(path);next({docs,size:docs.length,empty:!docs.length,docChanges:()=>[],metadata:{fromCache:false,hasPendingWrites:false}})};subs.push(f);setTimeout(f,5);return()=>{}}});
 const db={doc:docRef,collection:colRef};
-const user={id:async()=>'u1',can:async()=>true,isOwner:async()=>true,profiles:async(ids)=>Object.fromEntries(ids.map(i=>[i,{name:'Sami Test'}]))};
+const NAMES={u1:'Sami Test',u2:'Rana Finance',u3:'Omar Viewer'};
+const user={id:async()=>UID,me:async()=>({id:UID,name:NAMES[UID]}),can:async(k)=>k==='data.write'?LVL>0:null,isOwner:async()=>ROLE==='owner',canEdit:async()=>LVL>=2,
+ profiles:async(ids)=>Object.fromEntries(ids.map(i=>[i,{name:NAMES[i]||'Sami Test'}]))};
+let an=0;const assets={upload:async(blob)=>({id:'asset'+String(++an).padStart(8,'0')})};
 const downloads={save:async(r)=>{window.__saved={filename:r.filename,type:r.data&&r.data.type,size:r.data&&r.data.size};return{status:'saved'}}};
 /* ---- the model ---- */
 window.__calls=[];
@@ -55,7 +67,9 @@ const tts=(()=>{let st='idle',lineN=0,q=[],timer=null,sound=false;const hs=[],hl
   soundButton:async(slot,o)=>{window.__sndSlot=slot?{id:slot.id,tone:o&&o.tone}:null;if(cfg.platSound&&slot){setTimeout(()=>hsn.forEach(h=>h({drawn:true,on:sound})),5)}return!!cfg.platSound},
   mute:async()=>{sound=false},onSound:h=>{hsn.push(h);return()=>{}},__turnOn:()=>{sound=true;hsn.forEach(h=>h({drawn:true,on:true}))}}})();
 window.__tts=tts;window.__store=store;
-window.claude={use:async(name)=>({db,user,downloads,sample,dictation:cfg.dict?dictation:null,tts:cfg.tts?tts:null}[name]??null)};
+/* hot: what the page keeps across a reload by a new version. cfg.hot is what the last page kept; window.__hotFn reads what this one keeps now */
+const hot={snapshot:fn=>{window.__hotFn=fn},ready:cb=>{setTimeout(()=>cb(cfg.hot),0)}};
+window.claude={use:async(name)=>({db,user,downloads,sample,assets:LVL>=2?assets:null,dictation:cfg.dict?dictation:null,tts:cfg.tts?tts:null}[name]??null),hot};
 /* ---- the device's own voice ---- */
 window.__utt=[];window.__vis=new Set();
 window.SpeechSynthesisUtterance=class{constructor(t){this.text=t}};

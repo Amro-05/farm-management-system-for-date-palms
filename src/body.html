@@ -8,9 +8,10 @@
   <a href="#log" data-v="log" data-t="tabLog">Work log</a>
   <a href="#supplies" data-v="supplies" data-t="tabSup">Supplements &amp; medicines</a>
   <a href="#reports" data-v="reports" data-t="tabReports">Reports</a>
+  <a href="#finance" data-v="finance" data-t="tabFin">Finance</a>
   <a href="#care" data-v="care" data-t="tabCare">Care guide</a>
  </nav>
- <div class="tools"><span id="sync" class="sync"><span></span></span><button id="aiBtn" class="yq-btn" type="button" hidden><img class="yq-av" id="yqBtnImg" alt=""><span data-t="yqName">Yaqob</span></button><button id="langBtn" class="btn sm ghost" type="button">عربي</button></div>
+ <div class="tools"><button id="roleBtn" class="role-chip" type="button" data-act="access" hidden></button><span id="sync" class="sync"><span></span></span><button id="aiBtn" class="yq-btn" type="button" hidden><img class="yq-av" id="yqBtnImg" alt=""><span data-t="yqName">Yaqob</span></button><button id="langBtn" class="btn sm ghost" type="button">عربي</button></div>
 </header>
 <main>
  <section id="v-map" class="view">
@@ -32,6 +33,7 @@
  <section id="v-log" class="view page"><div class="in" id="logIn"></div></section>
  <section id="v-supplies" class="view page"><div class="in" id="supIn"></div></section>
  <section id="v-reports" class="view page"><div class="in" id="repIn"></div></section>
+ <section id="v-finance" class="view page"><div class="in" id="finIn"></div></section>
  <section id="v-care" class="view page"><div class="in" id="careIn"></div></section>
 </main>
 <aside id="ai" class="yq-panel" hidden aria-label="Yaqob" data-st="ready" data-mode="talk">

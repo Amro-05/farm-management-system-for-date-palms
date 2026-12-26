@@ -13,6 +13,10 @@ Opened anywhere else, it runs as a preview where nothing is saved.
   You can record it for one palm, a row, a block, or palms you select on the map.
 - **Supplements & medicines:** the products used on the farm, with their usual doses.
 - **Reports:** yield per season, palm health, ages and everything given to the palms, with CSV downloads.
+- **Finance:** expenses, income, wages and payments in Jordanian dinars.
+  It shows profit or loss, what is still owed each way, overdue bills, where the money went and came from, and month-by-month totals.
+  Each record can have a supplier or buyer, quantity and unit price, invoice number, invoice photo and payment status. Downloads as CSV.
+- **Accounts:** the owner, a finance employee who works in Finance only, and view-only accounts (see "Who can do what" below).
 - **Care guide:** what the palms need this month for each age group, and the pests and diseases to watch.
 - **Yaqob (يعقوب):** an assistant with a man's voice who talks in a light Egyptian dialect.
   You can ask him anything, log work by voice, or send him a photo of a palm to check.
@@ -23,7 +27,7 @@ Opened anywhere else, it runs as a preview where nothing is saved.
 
 | Path | What it is |
 | --- | --- |
-| `src/` | The app's source. `app.js`: map, palms, work log, reports. `yaqob.js`: the assistant's talk screen, speech and memory. `yaqob_svg.js`: his drawing. `ai.js`: AI helpers. `i18n.js`: Arabic and English text. Also `app.css`, `body.html` and `leaflet.clean.css` |
+| `src/` | The app's source. `app.js`: map, palms, work log, reports. `finance.js`: the Finance page. `access.js`: accounts and what each may do. `yaqob.js`: the assistant's talk screen, speech and memory. `yaqob_svg.js`: his drawing. `ai.js`: AI helpers. `i18n.js`: Arabic and English text. Also `app.css`, `body.html` and `leaflet.clean.css` |
 | `public/` | What the page loads. `palms.json`: each palm's ID, block, row and coordinates. `farms.json`: farm outlines, grid and labels. `tile_ranges.json`: which satellite tiles to load. `yaqob-icon.png`: the Home Screen icon |
 | `build.py` | Joins `src/` into one page, `public/index.html` |
 | `tools/fetch_tiles.py` | Downloads the satellite tiles into `public/tiles/` |
@@ -59,6 +63,8 @@ node tests/run8.js
 
 Each test prints what it checked and ends with `ERRORS: []` when the page had no errors. Screenshots go to `tests/out/`.
 
+`run11.js` has failed since Yaqob was given a man's voice: he now speaks only with a voice that has a man's name, and the test's simulated device has none.
+
 | Test | Checks |
 | --- | --- |
 | `run8.js` | Desktop with Claude's voice and dictation: talk screen, captions, memory, Home Screen guide |
@@ -66,12 +72,34 @@ Each test prints what it checked and ends with `ERRORS: []` when the page had no
 | `run10.js` | Sound button, reload, Stop while thinking, photo check |
 | `run11.js` | When speech starts, Stop, captions, the iPhone voice tip, interrupting Yaqob |
 | `run12.js` | The planting date of the 2023 palms |
+| `run13.js` | Accounts: owner, finance employee, view only and preview; the Finance page's totals, payments, edits and CSV. Ends with `ALL CHECKS PASSED` |
 | `speech_unit.js` | How Yaqob says numbers, units, times and palm IDs aloud |
 | `faces.js` | Draws Yaqob at each size into `tests/out/faces.png` |
 
 ## Data
 
-The farm's records (work log, palm edits, products, Yaqob's memory) live in the artifact's database, not in this repository.
+The farm's records (work log, palm edits, products, money records, Yaqob's memory) live in the artifact's database, not in this repository.
+
+## Who can do what
+
+Each person signs in with their own Claude account. What they can do follows the access the owner gives them when sharing the artifact in Claude:
+
+| Shared as | In the app | Can change |
+| --- | --- | --- |
+| The artifact's owner | Owner: everything | Everything |
+| Editor (edit access) or Contributor | Finance: only the Finance page; Yaqob is hidden | Money records only |
+| Viewer or Commenter (view access) | View only: every page, finance included | Nothing |
+
+People outside the owner's organization can only save as Editors, so the finance employee needs edit access.
+Edit access in Claude also lets that person publish changes to the artifact itself.
+
+The database enforces the same split with the rules declared on the artifact:
+
+```json
+[{"path":"palms","read":"view","write":"owner"},{"path":"events","read":"view","write":"owner"},
+ {"path":"products","read":"view","write":"owner"},{"path":"settings","read":"view","write":"owner"},
+ {"path":"finance","read":"view","write":"interact"}]
+```
 
 ## Credits
 

@@ -243,3 +243,37 @@ const PESTS=[
 [['Dust mite (Ghubar)','عنكبوت الغبار'],['Dusty webs on bunches in summer; scarred, hard fruit.','نسيج غباري على العذوق في الصيف؛ ثمار متشققة وقاسية.']],
 [['Lesser date moth (Humaira)','الحميرة'],['Young fruit turns red-brown, dries and drops in April–May.','الثمار الصغيرة تحمرّ وتجف وتتساقط في نيسان وأيار.']]];
 const YREF=[['4–5','5–15'],['6–7','20–40'],['8–10','40–70'],['10+','70–120']];
+/* finance, accounts and access */
+Object.assign(STR,{
+tabFin:['Finance','المالية'],finTitle:['Finance','المالية'],finSub:['Money in and out of the farms: expenses, sales, wages and what is still owed.','حركة الأموال في المزرعتين: المصاريف والمبيعات والأجور والمبالغ المستحقة.'],
+finAddExp:['+ Expense','+ مصروف'],finAddInc:['+ Income','+ دخل'],finMonth:['Month','الشهر'],finAllMonths:['All months','كل الأشهر'],finRecords:['All money records','كل السجلات المالية'],
+finAllKinds:['Expenses and income','المصاريف والدخل'],finExp:['Expenses','المصاريف'],finInc:['Income','الدخل'],finCat:['Category','البند'],finAllCats:['All categories','كل البنود'],
+finPayL:['Payment','الدفع'],finAllStates:['Paid and unpaid','المدفوع وغير المدفوع'],finLate:['Overdue','متأخر'],fin_paid:['Paid in full','مدفوع بالكامل'],fin_part:['Partly paid','مدفوع جزئيًا'],fin_unpaid:['Not paid yet','غير مدفوع بعد'],
+finSearch:['Search description, name, invoice…','ابحث بالوصف أو الاسم أو رقم الفاتورة…'],finProfit:['Profit','الربح'],finLoss:['Loss','الخسارة'],finOwedIn:['Owed to you','مستحق لك'],finOwedOut:['You owe','مستحق عليك'],
+finNow:['now','حاليًا'],finLateN:['{0} overdue','{0} متأخر'],finByCat:['Where the money went','أين ذهبت الأموال'],finNoExp:['No expenses in this period.','لا توجد مصاريف في هذه الفترة.'],
+finWorkLog:['The work log also shows {0} of product costs. They are not added here: record what you actually pay for products as expenses.','يظهر في سجل الأعمال أيضًا تكاليف منتجات بقيمة {0}، ولا تُضاف هنا: سجّل ما تدفعه فعلًا ثمنًا للمنتجات كمصروفات.'],
+finIncBy:['Where the money came from','من أين جاءت الأموال'],finNoInc:['No income in this period.','لا يوجد دخل في هذه الفترة.'],finByMonth:['Month by month, {0}','شهرًا بشهر، {0}'],finNet:['Net','الصافي'],
+finUnpaid:['Not paid yet','غير المدفوع'],finUnpaidP:['Bills you have not paid yet, and money buyers have not paid you yet.','فواتير لم تدفعها بعد، ومبالغ لم يدفعها لك المشترون بعد.'],
+finWho:['Name','الاسم'],finWhat:['What','البيان'],finLeft:['Still due','المتبقي'],finDue:['Due date','تاريخ الاستحقاق'],finTheyOwe:['Owed to you','لك'],finYouOwe:['You owe','عليك'],
+finPayBtn:['Record payment','تسجيل دفعة'],finGotPay:['Record money received','تسجيل مبلغ مستلم'],finAllPaid:['Everything is paid.','كل شيء مدفوع.'],
+finParties:['Suppliers, workers and buyers','الموردون والعمال والمشترون'],finPaidTo:['You paid','دفعت لهم'],finGotFrom:['You received','استلمت منهم'],
+finEmpty:['No money records yet. Add an expense or income to start.','لا توجد سجلات مالية بعد. أضف مصروفًا أو دخلًا للبدء.'],finEmptyRO:['No money records yet.','لا توجد سجلات مالية بعد.'],
+finLeftAmt:['{0} still due','المتبقي {0}'],finInvNo:['Invoice {0}','فاتورة {0}'],finPhoto:['Invoice photo','صورة الفاتورة'],finNew:['New money record','سجل مالي جديد'],finEditT:['Edit money record','تعديل السجل المالي'],
+finExpOne:['Expense','مصروف'],finIncOne:['Income','دخل'],finWhatL:['Description','الوصف'],finWhatExp:['e.g. Diesel for the pump','مثال: سولار للمضخة'],finWhatInc:['e.g. 800 kg Medjool, grade 1','مثال: 800 كغ مجهول درجة أولى'],
+finFrom:['Received from (buyer)','مستلم من (المشتري)'],finTo:['Paid to (supplier or worker)','مدفوع إلى (المورّد أو العامل)'],finQty:['Quantity','الكمية'],finPrice:['Price per unit (JOD)','سعر الوحدة (دينار)'],
+finAmount:['Total amount (JOD)','المبلغ الإجمالي (دينار)'],finMethod:['Paid by','طريقة الدفع'],finPaidSoFar:['Paid so far (JOD)','المدفوع حتى الآن (دينار)'],finInv:['Invoice or receipt number','رقم الفاتورة أو الإيصال'],
+finPhotoL:['Photo of the invoice or receipt','صورة الفاتورة أو الإيصال'],finPhotoAdd:['Add photo','إضافة صورة'],finPhotoDel:['Remove photo','إزالة الصورة'],finPhotoOk:['Photo added. Save to keep it.','أُضيفت الصورة. اضغط حفظ للاحتفاظ بها.'],
+finNeedAmt:['Enter the amount.','أدخل المبلغ.'],finGotPayT:['Money received','مبلغ مستلم'],finPayT:['Record a payment','تسجيل دفعة'],finPayAmt:['Amount (JOD)','المبلغ (دينار)'],jod:['JOD','د.أ'],
+roleOwner:['Owner','المالك'],roleOwnerD:['Everything: the farm map, the work log, supplements, reports, finance and Yaqob. Only the owner gives other people access.','كل شيء: خريطة المزرعة وسجل الأعمال والمكملات والتقارير والمالية ويعقوب. والمالك وحده يمنح الآخرين الصلاحيات.'],
+roleFin:['Finance','المالية'],roleFinD:['Finance only: adds, changes and deletes expenses, income and payments, and attaches invoice photos. Does not see the farm map, the work log or the other sections.','المالية فقط: يضيف ويعدّل ويحذف المصاريف والدخل والدفعات، ويرفق صور الفواتير. لا يرى خريطة المزرعة ولا سجل الأعمال ولا باقي الأقسام.'],
+roleView:['View only','عرض فقط'],roleViewD:['Sees everything, finance included, but cannot add, change or delete anything.','يرى كل شيء بما فيه المالية، لكنه لا يستطيع إضافة أي شيء أو تعديله أو حذفه.'],
+accTitle:['Accounts and access','الحسابات والصلاحيات'],accSub:['Each person signs in with their own Claude account. What they can do depends on the access you give them when you share this app.','كل شخص يدخل بحساب Claude الخاص به، وما يستطيع فعله يعتمد على الصلاحية التي تمنحه إياها عند مشاركة التطبيق.'],
+accHowFin:['To add one: share this app with them and give them edit access. Edit access in Claude also lets them change the app itself, so give it only to someone you trust.','لإضافته: شارك التطبيق معه وامنحه صلاحية التعديل. صلاحية التعديل في Claude تسمح له أيضًا بتغيير التطبيق نفسه، فامنحها لشخص تثق به فقط.'],
+accHowView:['To add one: share this app with them and give them view access.','لإضافته: شارك التطبيق معه وامنحه صلاحية العرض.'],accSteps:['How to give someone access','طريقة منح الصلاحية'],
+accS1:['Open this app in Claude and tap Share.','افتح التطبيق في Claude واضغط Share (مشاركة).'],accS2:['Add the person’s email address.','أضف البريد الإلكتروني للشخص.'],
+accS3:['Choose edit access for the finance employee, or view access for a view-only account.','اختر صلاحية التعديل لموظف المالية، أو صلاحية العرض لحساب العرض فقط.'],
+accS4:['They open the link signed in to their own Claude account. The app recognises their access by itself.','يفتح الرابط وهو مسجّل الدخول بحساب Claude الخاص به، والتطبيق يتعرّف على صلاحيته تلقائيًا.'],
+accNote:['The database enforces this too: only you can change farm records, and only you and the finance employee can change money records. To remove someone, stop sharing with them in Claude.','قاعدة البيانات تطبّق ذلك أيضًا: أنت وحدك تستطيع تغيير سجلات المزرعة، وأنت وموظف المالية فقط تستطيعان تغيير السجلات المالية. ولإزالة شخص، أوقف المشاركة معه في Claude.'],
+accWho:['People who have added records','الأشخاص الذين أضافوا سجلات'],accYou:['You','أنت'],accMine:['Your access','صلاحيتك'],accAs:['Signed in as {0}','مسجّل الدخول باسم {0}'],
+accAsk:['To change your access, ask the farm’s owner.','لتغيير صلاحيتك، تواصل مع مالك المزرعة.'],noPermFarm:['Your account is for finance only.','حسابك مخصّص للمالية فقط.']
+});

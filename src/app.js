@@ -28,7 +28,7 @@ const DEF={expected:1229,planted:'2023-05-01',ageAt:0,males:14,newCount:27};
 const COL={healthy:'#3ddc84',watch:'#ffc21a',sick:'#ff3b3b',dead:'#8d8d8d',F:'#ffb347',M:'#5b9bff',gNew:'#2ee6f0',gYoung:'#b7f04a',gEarly:'#3ddc84',gMature:'#0f9d58',f30:'#3ddc84',f60:'#ffc21a',fOld:'#ff5a3c',yNone:'#a3a3a3'};
 let FARMS={},BASE=[],map,pLayer,gLayer,lblLayer,blkLayer,rowLayer,cache={},toastT;
 const palms=new Map(),MK=new Map();
-const S={products:[],chat:[],aiImg:null,aiImgUrl:'',aiImages:false,aiTypes:[],docs:new Map(),events:[],settings:{},sel:new Set(),cur:null,mode:'view',color:'health',view:'map',ptab:'hist',db:null,user:null,uid:null,canWrite:false,assets:null,dl:null,sync:'conn',added:0,lastAdded:[],season:null,repFarm:'all',logF:{type:'',farm:'',year:'',q:''},logBuilt:null,busy:false,pend:null};
+const S={products:[],chat:[],aiImg:null,aiImgUrl:'',aiImages:false,aiTypes:[],docs:new Map(),events:[],settings:{},sel:new Set(),cur:null,mode:'view',color:'health',view:'map',ptab:'hist',db:null,user:null,uid:null,canWrite:false,assets:null,dl:null,sync:'conn',added:0,lastAdded:[],season:null,repFarm:'all',logF:{type:'',farm:'',year:'',q:''},logBuilt:null,busy:false,pend:null,role:null,fin:[],finF:{kind:'',cat:'',st:'',q:'',year:String(new Date().getFullYear()),month:''},finBuilt:null,finOpen:null,finLoaded:false};
 const setting=()=>({...DEF,...S.settings});
 
 /* ---------- palms ---------- */
@@ -73,9 +73,11 @@ function colorOf(p){if(p.gap)return'transparent';switch(S.color){
  default:return COL[p.status]||COL.healthy}}
 
 /* ---------- storage ---------- */
-function setSync(s){S.sync=s;const m={ok:['sOk','ok'],conn:['sConn','warn'],slow:['sSlow','warn'],out:['sOut','bad'],read:['sRead','warn'],err:['sErr','bad'],local:['sLocal','warn']}[s]||['sConn','warn'];
- const el=$('#sync');el.className='sync '+m[1];el.title=tr(m[0]);el.firstElementChild.textContent=tr(m[0])}
-function guard(){if(!S.db){toast(tr(S.sync==='local'?'sLocal':'needSignin'));return false}if(!S.canWrite){toast(tr('noPerm'));return false}return true}
+function setSync(s){S.sync=s;let m={ok:['sOk','ok'],conn:['sConn','warn'],slow:['sSlow','warn'],out:['sOut','bad'],read:['sRead','warn'],err:['sErr','bad'],local:['sLocal','warn']}[s]||['sConn','warn'];
+ const ro=s==='read'&&S.role==='viewer';if(ro)m=['sRead','ok'];   /* the account badge already says View only */
+ const el=$('#sync');el.className='sync '+m[1];el.title=tr(m[0]);el.firstElementChild.textContent=ro?'':tr(m[0])}
+function guard(k){if(!S.db){toast(tr(S.sync==='local'?'sLocal':'needSignin'));return false}
+ if(!S.canWrite||(k==='fin'?!canFin():!canFarm())){toast(tr(S.role==='finance'?'noPermFarm':'noPerm'));return false}return true}
 const clean=o=>JSON.parse(JSON.stringify(o,(k,v)=>v===''||v===null||(typeof v==='number'&&!isFinite(v))?undefined:v));
 async function retry(fn){for(let i=0;;i++){try{return await fn()}catch(e){if(i<3&&e&&(e.code==='unavailable'||e.code==='resource_exhausted')){await sleep(900*(i+1)+Math.random()*500);continue}throw e}}}
 function writeErr(e){const c=e&&e.code;if(c==='invalid_argument'){S.canWrite=false;setSync('read');toast(tr('noPerm'))}else if(c==='quota_exceeded')toast(tr('quota'));else toast(tr('saveFail'))}
@@ -84,12 +86,13 @@ async function savePalms(ids,patch){if(!guard()||!ids.length)return false;if(S.b
    const body=clean({...prev,...pt,upd:Date.now()});await retry(()=>S.db.doc('palms/'+id).set(body));n++;if(ids.length>3)toast(tr('savingN',n,ids.length),true)}
   toast(tr('saved'));return true}catch(e){writeErr(e);return false}finally{S.busy=false}}
 async function connect(){
- const C=window.claude;if(!C||typeof C.use!=='function'){setSync('local');memInit();return}
+ const C=window.claude;if(!C||typeof C.use!=='function'){S.role='preview';setSync('local');memInit();return}
  setSync('conn');initAI();let db=null,user=null;try{[db,user]=await Promise.all([C.use('db'),C.use('user')])}catch(e){}
- S.db=db;S.user=user;if(!db){setSync('out');renderAll();memInit();return}
+ S.db=db;S.user=user;if(!db){S.role='preview';setSync('out');renderAll();memInit();return}
  try{S.uid=user?await user.id():null}catch(e){}
  memInit();loadName();
- try{const c=user&&user.can?await user.can('data.write'):null;S.canWrite=c!==false}catch(e){S.canWrite=true}
+ let c=null;try{c=user&&user.can?await user.can('data.write'):null;S.canWrite=c!==false}catch(e){S.canWrite=true}
+ S.role=await readRole(user,c);applyRole();
  C.use('assets').then(a=>{S.assets=a;renderPanel()}).catch(()=>{});
  C.use('downloads').then(d=>{S.dl=d;if(S.view!=='map')renderView()}).catch(()=>{});
  const timer=setTimeout(()=>{if(S.sync==='conn')setSync('slow')},10000);const got=new Set();
@@ -98,6 +101,7 @@ async function connect(){
  db.collection('palms').onSnapshot(s=>{S.docs=new Map(s.docs.map(d=>[d.id,d.data()]));buildPalms();syncMarkers();renderAll();if(!s.metadata.fromCache)done('p')},fail);
  db.collection('events').onSnapshot(s=>{S.events=s.docs.map(d=>({...d.data(),id:d.id})).filter(e=>okDate(e.date)&&typeof e.type==='string').sort((a,b)=>b.date.localeCompare(a.date)||(b.at||0)-(a.at||0));cache={};renderAll();if(!s.metadata.fromCache)done('e')},fail);
  db.collection('products').onSnapshot(s=>{S.products=s.docs.map(d=>({...d.data(),id:d.id})).filter(p=>p&&typeof p.name==='string'&&p.name.trim());cache.prods=null;if(S.view==='supplies')renderSupplies()},()=>{});
+ db.collection('finance').onSnapshot(s=>{S.fin=s.docs.map(d=>({...d.data(),id:d.id})).filter(r=>r&&okDate(r.date)&&(r.kind==='inc'||r.kind==='exp')).sort((a,b)=>b.date.localeCompare(a.date)||(b.at||0)-(a.at||0));S.finLoaded=true;if(S.view==='finance')renderFinance();finHotTry()},()=>{});
  db.doc('settings/main').onSnapshot(s=>{S.settings=s.exists?(s.data()||{}):{};buildPalms();syncMarkers();renderAll();if(!s.metadata.fromCache)done('s')},fail)}
 
 /* ---------- map ---------- */
@@ -268,7 +272,12 @@ async function onAct(ev){const t=ev.target.closest('[data-act]');if(!t||t.tagNam
  case 'askPhoto':$('#aiFile').click();openAI('',{mode:'talk'});break;
  case 'openYq':openAI('',{mode:'talk',listen:true});break;
  case 'csvEv':offerCsv('makhlouf-work-log.csv',evRows());break;
- case 'csvPalms':offerCsv('makhlouf-palms.csv',palmRows());break}}
+ case 'csvPalms':offerCsv('makhlouf-palms.csv',palmRows());break;
+ case 'finAdd':openFin({kind:t.dataset.k});break;
+ case 'finEdit':{const r=S.fin.find(x=>x.id===t.dataset.id);if(r)openFin({edit:r});break}
+ case 'finPay':{const r=S.fin.find(x=>x.id===t.dataset.id);if(r)openPay(r);break}
+ case 'finCsv':offerCsv('makhlouf-finance.csv',finRows());break;
+ case 'access':openAccess();break}}
 async function onChange(ev){const t=ev.target;if(t.dataset.act==='photo'&&t.files&&t.files[0])uploadPhoto(t.files[0])}
 async function shrink(file){try{const img=await createImageBitmap(file),s=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
  return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.82))}catch(e){return file}}
@@ -277,8 +286,8 @@ async function uploadPhoto(file){if(!S.assets||!guard())return;const id=S.cur;to
   await savePalms([id],{photos:[...(Array.isArray(prev.photos)?prev.photos:[]),{id:r.id,date:today()}]});S.ptab='photos';renderPanel()}catch(e){toast(tr('saveFail'))}}
 
 /* ---------- modals ---------- */
-function modal(html){$('#sheet').innerHTML=html;$('#modal').hidden=false;const f=$('#sheet input:not([type=hidden]),#sheet select');f&&setTimeout(()=>f.focus({preventScroll:true}),30)}
-function closeModal(){$('#modal').hidden=true;$('#sheet').innerHTML=''}
+function modal(html){S.finOpen=null;const sh=$('#sheet');sh.innerHTML=html;sh.scrollTop=0;$('#modal').hidden=false;const f=$('#sheet input:not([type=hidden]),#sheet select');f&&setTimeout(()=>f.focus({preventScroll:true}),30)}
+function closeModal(){$('#modal').hidden=true;$('#sheet').innerHTML='';S.finOpen=null;finHotClear()}
 const head=t=>`<div class="mh"><h2>${esc(t)}</h2><button type="button" class="x" data-close aria-label="${esc(tr('cancel'))}">×</button></div>`;
 const foot=(del)=>`<div class="acts">${del?`<button type="button" class="btn danger" data-del>${esc(tr('del'))}</button>`:''}<button type="button" class="btn" data-close>${esc(tr('cancel'))}</button><button class="btn primary">${esc(tr('save'))}</button></div>`;
 const farmOpts=f=>['F1','F2'].map(x=>`<option value="${x}"${x===f?' selected':''}>${esc(fShort(x))} · ${esc(FARMS[x].name)}</option>`).join('');
@@ -426,12 +435,12 @@ function evRows(){return[['date','type','applies_to','palms','product','amount_p
 
 /* ---------- shell ---------- */
 function toast(msg,sticky){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,sticky?10000:2600)}
-function renderView(){if(S.view==='log')renderLog();else if(S.view==='reports')renderReports();else if(S.view==='care')renderCare();else if(S.view==='supplies')renderSupplies();else renderPanel()}
+function renderView(){if(S.view==='log')renderLog();else if(S.view==='reports')renderReports();else if(S.view==='care')renderCare();else if(S.view==='supplies')renderSupplies();else if(S.view==='finance')renderFinance();else renderPanel()}
 function renderAll(){restyle();renderPanel();updateFarmLabels();if(S.view!=='map')renderView()}
-function showView(){const h=decodeURIComponent(location.hash.slice(1)),v=['map','log','supplies','reports','care'].includes(h)?h:'map';S.view=v;
+function showView(){const h=decodeURIComponent(location.hash.slice(1));let v=['map','log','supplies','reports','finance','care'].includes(h)?h:'map';if(!viewOk(v)){v='finance';if(h!=='finance')history.replaceState(null,'','#finance')}S.view=v;
  $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));return h}
 function route(){const h=showView(),v=S.view;
- if(h==='yaqob')openAI('',{mode:'talk',full:true,quiet:true});
+ if(h==='yaqob'&&S.role!=='finance')openAI('',{mode:'talk',full:true,quiet:true});
  if(v==='map'){if(map)setTimeout(()=>map.invalidateSize(),0);const id=S.pend||h.toUpperCase();S.pend=null;if(palms.has(id))setTimeout(()=>openPalm(id,true),30)}renderView()}
 function find(q){q=String(q||'').trim();let m=q.match(/^f?\s*([12])\D+(\d{1,2})\D+(\d{1,2})$/i),id='';
  if(m)id=`F${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;else if((m=q.match(/^f?\s*([12])\W*x\W*(\d+)$/i)))id=`F${m[1]}-X${String(+m[2]).padStart(3,'0')}`;
@@ -440,7 +449,7 @@ function applyLang(){const d=document.documentElement;d.lang=lang;d.dir=lang==='
  $$('[data-t]').forEach(el=>el.textContent=tr(el.dataset.t));$$('[data-tp]').forEach(el=>el.placeholder=tr(el.dataset.tp));
  $('#langBtn').textContent=tr('langBtn');document.title=lang==='ar'?'مزارع مخلوف للتمور':'Makhlouf Dates — farm map';
  $('#colorBy').innerHTML=[['health','cHealth'],['age','cAge'],['sex','cSex'],['fed','cFed'],['yield','cYield']].map(([v,k])=>`<option value="${v}"${v===S.color?' selected':''}>${esc(tr(k))}</option>`).join('');
- const b=$('#boot');if(b)b.textContent=tr('loading');setSync(S.sync)}
+ const b=$('#boot');if(b)b.textContent=tr('loading');setSync(S.sync);S.finBuilt=null;roleChip()}
 function bind(){
  $('#langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';store.set('md-lang',lang);applyLang();S.logBuilt=null;if(map)drawLabels();renderAll();renderView();S.helloTxt='';renderChat();yqVoiceUI();yqState()};
  $('#colorBy').onchange=e=>{S.color=e.target.value;restyle();renderPanel()};
