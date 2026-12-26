@@ -1,4 +1,4 @@
-/* ---------- Yaqob: a personal assistant with Claude's mind and a Jordanian voice ---------- */
+/* ---------- Yaqob: a personal assistant with Claude's mind and a man's voice with a light Egyptian accent ---------- */
 const YQ_IMG='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(yqSVG('i'));
 const APP_URL='https://claude.ai/artifact/BsbysXyt1vV2Hnfq5r1Bie';
 const ico=(p,s=22)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="currentColor" aria-hidden="true">${p}</svg>`;
@@ -65,27 +65,34 @@ async function initAI(){const C=window.claude;if(!C||typeof C.use!=='function')r
 function useClaude(ar){if(!TTS)return false;const dev=!!SYN&&voicesFor(ar).length>0;
  if(YQ.engine==='device'&&dev)return false;
  if(ar&&dev&&Array.isArray(S.ttsLangs)&&!S.ttsLangs.includes('ar'))return false;   /* Claude's voice has no Arabic here: the phone's Arabic voice reads it better */
+ if(ar&&dev&&synGood(true))return false;   /* the device has a natural man's Arabic voice (e.g. Microsoft Shakir, Egypt, or Majed Enhanced): it is a real man's voice */
  return true}
+function synGood(ar){const v=synBest(ar);return vMale(v)&&vNatural(v)}
 const canSpeak=()=>!!TTS||(!!SYN&&!S.ttsDenied);
 const platGate=()=>!!TTS&&S.platSound&&!(YQ.engine==='device'&&SYN);
 const wantSpeak=(voice,ar)=>platGate()&&useClaude(ar==null?lang==='ar':ar)?!!S.soundOn:(voice||YQ.speak||YQ.mode==='talk');
 function synUnlock(){if(!SYN||S.synOk||S.ttsDenied)return;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;SYN.speak(u);S.synOk=true}catch(e){}}
 const RATES=[[.88,'rateSlow'],[1,'rateNormal'],[1.12,'rateFast']];
 function voicesFor(ar){try{return((SYN&&SYN.getVoices())||[]).filter(v=>(ar?/^ar/i:/^en/i).test(v.lang||''))}catch(e){return[]}}
-/* the most natural-sounding voice the device has: enhanced, premium or neural voices first, a man's voice, Jordanian or nearby Arabic */
+/* Yaqob is a man: men's voices by name (Apple, Microsoft desktop and Edge "Online (Natural)" voices), and the women's voices to pass over */
+const MALE_RX=/maged|majed|tarik|hamed|shakir|naayf|fahed|hamdan|taim|laith|rami|omar|bassel|\bali\b|ismael|jamal|hedi|moaz|abdullah|saleh|daniel|alex|fred|aaron|arthur|rishi|guy|david|mark|james|george|thomas|oliver|ryan|andrew|brian|christopher|eric|roger|\bmale\b/i;
+const FEMALE_RX=/laila|layla|hoda|salma|zariyah|fatima|amina|\brana\b|\bsana\b|noura|\biman\b|mouna|aysha|\bamal\b|amany|\breem\b|maryam|mariam|female|samantha|karen|moira|tessa|victoria|zira|hazel|susan|\baria\b|jenny|libby|sonia|emma|\bava\b|allison|\bkate\b|serena|fiona|martha|catherine/i;
+const vMale=v=>!!v&&MALE_RX.test(v.name||'')&&!FEMALE_RX.test(v.name||''),vFemale=v=>!!v&&FEMALE_RX.test(v.name||'');
+const vNatural=v=>!!v&&/natural|neural|premium|enhanced|online|wavenet|studio/i.test(v.name||'');
+/* the voice that sounds most like a real Egyptian man: a man's voice, natural (enhanced, premium or neural) voices, then Egyptian Arabic (ar-EG, e.g. Microsoft Shakir) */
 function vScore(v,ar){const n=v.name||'';let s=0;if(/natural|neural|premium|enhanced|online|wavenet|studio|siri/i.test(n))s+=60;if(/google/i.test(n))s+=25;if(/compact|eloquence|espeak|robot/i.test(n))s-=40;
- if(/maged|majed|tarik|hamed|shakir|naayf|fahed|omar|taim|daniel|alex|fred|aaron|arthur|rishi|guy|david|mark|james|george|thomas|oliver|\bmale\b/i.test(n))s+=12;
- if(ar){if(/JO/i.test(v.lang))s+=10;else if(/PS|SY|LB/i.test(v.lang))s+=6;else if(/SA|AE|EG/i.test(v.lang))s+=4}else if(/GB|US/i.test(v.lang))s+=3;if(v.localService)s+=2;return s}
+ if(vMale(v))s+=45;else if(vFemale(v))s-=45;
+ if(ar){if(/EG/i.test(v.lang||'')||/egypt|مصر/i.test(n))s+=20;else if(/JO|PS|SY|LB/i.test(v.lang||''))s+=4;else if(/SA|AE/i.test(v.lang||''))s+=3}else if(/GB|US/i.test(v.lang||''))s+=3;if(v.localService)s+=2;return s}
 function synBest(ar){const L=voicesFor(ar),pref=ar?YQ.arVoice:YQ.enVoice;if(pref){const v=L.find(x=>x.name===pref);if(v)return v}let b=null,bs=-1e9;for(const v of L){const s=vScore(v,ar);if(s>bs){bs=s;b=v}}return b}
-/* written text -> what a Jordanian would actually say: numbers, units, times and palm IDs the way people say them in Jordan, no symbols */
-const JO1=['صفر','واحد','اتنين','تلاتة','أربعة','خمسة','ستة','سبعة','تمانية','تسعة','عشرة','إحْدَعْش','إطْنَعْش','تَلَطَّعْش','أرْبَعْطَعْش','خَمِسْطَعْش','سِطَّعْش','سَبَعْطَعْش','تَمَنْطَعْش','تِسِعْطَعْش'];
+/* written text -> what an Egyptian would actually say: numbers, units, times and palm IDs the way people say them in Egypt, no symbols */
+const JO1=['صفر','واحد','اتنين','تلاتة','أربعة','خمسة','ستة','سبعة','تمانية','تسعة','عشرة','حِداشَر','اِتْناشَر','تَلَتّاشَر','أَرْبَعْتاشَر','خَمَسْتاشَر','سِتّاشَر','سَبَعْتاشَر','تَمَنْتاشَر','تِسَعْتاشَر'];
 const JO10=['','','عشرين','تلاتين','أربعين','خمسين','ستين','سبعين','تمانين','تسعين'];
-const JO100=['','مِيّة','ميتين','تلتمية','أربعمية','خمسمية','ستمية','سبعمية','تمنمية','تسعمية'];
+const JO100=['','مِيّة','ميتين','تلتمية','ربعمية','خمسمية','ستمية','سبعمية','تمنمية','تسعمية'];
 const JOS=['','','','تلات','أربع','خمس','ست','سبع','تمن','تسع','عشر'];   /* 3 to 10 before a noun: تلات كيلو، خمس نخلات */
-const JO_MON=['كانون التاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين التاني','كانون الأول'];
-/* c: a noun follows, so 11 to 19 take -ar (خمسطعشر نخلة) */
+const JO_MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+/* c: a noun follows (Egyptian 11 to 19 already end in -ar: خمستاشر نخلة) */
 function jo999(n,c){const h=Math.floor(n/100),r=n%100,t=Math.floor(r/10),o=r%10;
- const w=r<20?(c&&r>10?JO1[r]+'َر':JO1[r]):o?JO1[o]+' و'+JO10[t]:JO10[t];
+ const w=r<20?JO1[r]:o?JO1[o]+' و'+JO10[t]:JO10[t];
  return h?(r?JO100[h]+' و'+w:JO100[h]):w}
 function joNum(n,c){n=Math.round(+n);if(!isFinite(n))return '';if(n<0)return 'ناقص '+joNum(-n,c);if(n>=1e9)return String(n);
  if(n<1000)return c&&n>=3&&n<=10?JOS[n]:jo999(n,c);
@@ -117,15 +124,17 @@ function joQty(x,U){const[i,f]=String(x).split('.'),n=+i,k=joFrac(f);
  const fr=k?JO_FR[k]:'';
  if(!n)return(k===5?'نُصّ ':k===25?'رُبْع ':k===75?'تلات أرباع ':'صفر ')+U[1];
  return(n===1?U[1]:n===2?U[2]:n<=10?JOS[n]+' '+U[3]:joNum(n,true)+' '+U[1])+fr}
-function joTime(h,m){const hh=h%12||12,nx=hh%12+1,H=k=>k===1?'وحدة':k===2?'تنتين':JO1[k];
+function joTime(h,m){const hh=h%12||12,nx=hh%12+1,H=k=>k===1?'واحدة':k===2?'اتنين':JO1[k];
  const A={0:'',5:' وخمسة',10:' وعشرة',15:' ورُبْع',20:' وتِلت',25:' ونُصّ إلا خمسة',30:' ونُصّ',35:' ونُصّ وخمسة'},B={40:' إلا تِلت',45:' إلا رُبْع',50:' إلا عشرة',55:' إلا خمسة'};
  return m in A?H(hh)+A[m]:m in B?H(nx)+B[m]:H(hh)+' و'+joNum(m)+' دقيقة'}
 /* dialect words a reading voice tends to say the formal way: add only the vowels that matter (never on a word that already has them) */
-const JO_TK={'بدي':'بِدّي','بدك':'بِدّك','بده':'بِدّو','بدو':'بِدّو','بدها':'بِدْها','بدنا':'بِدْنا','بدكم':'بِدْكُم','بدهم':'بِدْهُم','هسا':'هَسّا','هسه':'هَسّا','هسّا':'هَسّا',
- 'شوي':'شوَيّ','شوية':'شوَيّة','مش':'مِش','رح':'رَح','بس':'بَسّ','عشان':'عَشان','علشان':'عَشان','قديش':'قَدّيش','لسا':'لِسّا','لسه':'لِسّا','لسّا':'لِسّا','بكرة':'بُكرا','بكرا':'بُكرا',
- 'مبارح':'مبارِح','إحنا':'إحْنا','احنا':'إحْنا','إنت':'إنْت','انت':'إنْت','إنتو':'إنْتو','انتو':'إنْتو','إلك':'إِلَك','الك':'إِلَك','خلص':'خَلَص','زي':'زَيّ','كمان':'كَمان','تكرم':'تِكْرَم','طيب':'طَيّب',
- 'خليني':'خَلّيني','خلينا':'خَلّينا','خليها':'خَلّيها','خليه':'خَلّيه','إشي':'إِشي','اشي':'إِشي','بتقدر':'بتِقْدَر','بعرف':'بَعْرِف','بتعرف':'بتِعْرَف','بحب':'بَحِبّ','بتحب':'بتْحِبّ',
- 'بزبط':'بِزْبَط','يهمك':'يهِمّك','الصبح':'الصُّبُح','ونص':'ونُصّ','وربع':'ورُبْع','حطيت':'حَطّيت','اسقي':'إسْقي'};
+const JO_TK={'عايز':'عايِز','عاوز':'عاوِز','دلوقتي':'دِلْوَقْتي','دلوقت':'دِلْوَقْت','كده':'كِده','كدا':'كِده','إزاي':'إزّاي','ازاي':'إزّاي','إزيك':'إزَّيَّك','ازيك':'إزَّيَّك','ليه':'لِيه',
+ 'إمتى':'إمْتى','امتى':'إمْتى','أوي':'أَوي','اوي':'أَوي','خالص':'خالِص','بتاع':'بِتاع','بتاعك':'بِتاعَك','بتاعتك':'بِتاعْتَك','شوية':'شُوَيَّة','شويه':'شُوَيَّة','شوي':'شُوَيَّة',
+ 'كويس':'كْوَيِّس','كويسة':'كْوَيِّسَة','برضه':'بَرْضُه','برضو':'بَرْضُه','بقى':'بَقى','طب':'طَبّ','مش':'مِش','بس':'بَسّ','عشان':'عَشان','علشان':'عَلَشان','لسه':'لِسّه','لسا':'لِسّه','لسّه':'لِسّه',
+ 'بكره':'بُكْرَه','بكرة':'بُكْرَه','بكرا':'بُكْرَه','امبارح':'إمْبارِح','إمبارح':'إمْبارِح','مبارح':'إمْبارِح','النهارده':'النّهارْده','النهاردة':'النّهارْده','إحنا':'إحْنا','احنا':'إحْنا',
+ 'إنت':'إنْتَ','انت':'إنْتَ','إنتو':'إنْتو','انتو':'إنْتو','ليك':'لِيك','خلاص':'خَلاص','زي':'زَيّ','كمان':'كَمان','طيب':'طَيِّب','خليني':'خَلّيني','خلينا':'خَلّينا','خليها':'خَلّيها','خليه':'خَلّيه',
+ 'عارف':'عارِف','معرفش':'مَعْرَفْش','مفيش':'مَفيش','استنى':'اِسْتَنّى','بص':'بُصّ','ده':'دَه','هو':'هُوَّ','هي':'هِيَّ','أهو':'أَهو','اهو':'أَهو','حاضر':'حاضِر','الصبح':'الصُّبْح',
+ 'ونص':'ونُصّ','وربع':'ورُبْع','حطيت':'حَطّيت','اسقي':'إسْقي'};
 const JO_TKRX=new RegExp('(^|[^\\u0600-\\u06FF])([وف]?)('+Object.keys(JO_TK).sort((p,q)=>q.length-p.length).join('|')+')(?=$|[^\\u0600-\\u06FF])','g');
 const joTashkeel=s=>s.replace(JO_TKRX,(_,a,p,w)=>a+p+JO_TK[w]).replace(/(^|[^؀-ۿ])نص(?=\s+(?:كيلو|لتر|ساع|متر|دينار|كيس|طن|يوم|شهر|سن|حب|كاس|كوب|ملعق|غرام|مية|ميّة|دونم|نخل))/g,'$1نُصّ').replace(/(^|[^؀-ۿ])ربع(?=\s+(?:كيلو|لتر|ساع|متر|دينار|كيس|طن|ملعق|كاس|كوب|غرام|دونم))/g,'$1رُبْع');
 const stripTk=s=>String(s||'').replace(/[\u064B-\u0650\u0652\u0670]/g,'');   /* keeps the shadda, as people write it */
@@ -145,7 +154,7 @@ function speechSay(t,ar){let s=String(t||'').replace(/[\u{1F000}-\u{1FAFF}\u{260
  s=s.replace(/(^|[^0-9.])(\+?962\d{8,9}|0\d[\d -]{6,12}\d|\d{9,})(?![0-9])/g,(_,a,d)=>a+d.replace(/\D/g,'').split('').map(x=>JO1[+x]).join(' '));
  s=s.replace(/\b(20\d\d)-(\d{1,2})-(\d{1,2})\b/g,(_,y,m,d)=>joNum(+d)+' '+(JO_MON[+m-1]||'')+(+y!==new Date().getFullYear()?' '+joNum(+y):''));
  s=s.replace(/(^|[^0-9:])([01]?\d|2[0-3]):([0-5]\d)(?![0-9:])/g,(_,a,h,m)=>a+joTime(+h,+m));
- s=s.replace(/(\d+(?:\.\d+)?)\s*[%٪]/g,(_,x)=>joDec(x)+' بالمِيّة');
+ s=s.replace(/(\d+(?:\.\d+)?)\s*[%٪]/g,(_,x)=>joDec(x)+' في المِيّة');
  s=s.replace(/\$\s*(\d+(?:\.\d+)?)/g,(_,x)=>joQty(x,JO_UM.get('دولار'))).replace(/\b(?:JOD|JD)\s*(\d+(?:\.\d+)?)/g,(_,x)=>joQty(x,JO_UM.get('دينار')));
  s=s.replace(JO_RNG,(_,a,x,y,u)=>a+joDec(x,true)+' ل'+joQty(y,JO_UM.get(u))).replace(JO_QTY,(_,a,x,u)=>a+joQty(x,JO_UM.get(u)));
  s=s.replace(/(^|[^0-9.])(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)(?![0-9])/g,(_,a,x,y)=>a+joDec(x)+' ل'+joDec(y)).replace(/\d+(?:\.\d+)?/g,x=>joDec(x));
@@ -156,7 +165,7 @@ function splitSent(s,big){const out=[];for(const p of s.replace(/([.!?؟…])\s+
 /* the phone's own voice: one queue; a continuation joins the sentence already playing instead of cutting it off */
 function synSay(parts,ar,cont,base){try{if(!cont||!(SYN.speaking||SYN.pending)){S.synGen=(S.synGen||0)+1;S.synLeft=0;SYN.cancel()}
  const v=synBest(ar),gen=S.synGen;S.synLeft=(S.synLeft||0)+parts.length;
- parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);if(v){u.voice=v;u.lang=v.lang}else u.lang=ar?'ar-SA':'en-GB';u.rate=YQ.rate;u.pitch=1;let over=false;
+ parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);if(v){u.voice=v;u.lang=v.lang}else u.lang=ar?'ar-SA':'en-GB';u.rate=YQ.rate;u.pitch=vMale(v)?1:vFemale(v)?.82:.92;let over=false;
   u.onstart=()=>{if(gen!==S.synGen)return;if(V.t!=='speaking'){V.t='speaking';yqState()}if(base!=null)capAt(base+i);if(!YA.word)visStart()};
   u.onboundary=e=>{if(gen===S.synGen&&(!e.name||e.name==='word'))visWord()};
   u.onend=u.onerror=()=>{if(over||gen!==S.synGen)return;over=true;if(--S.synLeft>0)return;V.t='idle';visStop();setFace('');capEnd();yqState()};
@@ -166,7 +175,7 @@ function say(t,o={}){if(!t||V.d!=='idle'||K.on)return;const ar=isAr(t),clean=spe
  const show=[],parts=[];for(const p of splitSent(clean,true)){const sp=speechSay(p,ar);if(sp){show.push(stripTk(p));parts.push(sp)}}if(!parts.length)return;
  const cont=!!(o.queue||o.append);let base=null;
  if(o.cap){if(o.append&&S.cap){base=S.cap.parts.length;S.cap.parts.push(...show)}else{S.cap={parts:show,idx:-1};base=0}capRender()}
- if(useClaude(ar)){S.voiceNow='claude';const op={voice:YQ.voice,rate:YQ.rate};if(Array.isArray(S.ttsLangs)&&S.ttsLangs.includes(ar?'ar':'en'))op.language=ar?'ar':'en';
+ if(useClaude(ar)){S.voiceNow='claude';const op={voice:YQ.voice,rate:YQ.rate};if(Array.isArray(S.ttsLangs)&&S.ttsLangs.includes(ar?'ar':'en'))op.language=ar?'ar-EG':'en';
   const add=cont&&TTS.add&&TTS.active&&TTS.active(),lines=parts.map((text,i)=>({text,id:base!=null?'c'+(base+i):'f'+(S.fN=(S.fN||0)+1)}));S.capOff=add?(S.lastLines||0):0;S.lastLines=(add?S.lastLines||0:0)+lines.length;const go=add?TTS.add(lines,op):TTS.speak(lines,op);
   go.catch(e=>{const c=e&&e.code;if(c==='not_granted'){TTS=null;S.ttsDenied=true;yqVoiceUI()}else if(c==='rate_limited')toast(tr('aiBusy'));else if(c==='stopped'&&platGate()&&!S.soundOn)yqState()});return}
  if(SYN&&!S.ttsDenied){S.voiceNow='device';if(!cont&&TTS&&TTS.active&&TTS.active())TTS.stop().catch(()=>{});synSay(parts,ar,cont,base)}}
@@ -174,7 +183,7 @@ function say(t,o={}){if(!t||V.d!=='idle'||K.on)return;const ar=isAr(t),clean=spe
 function sayRest(p){const e=p.early,f=p.speak||'';if(!e||S.hush)return;const i=f.indexOf(e),rest=i>=0?f.slice(i+e.length).trim():'';if(rest)say(rest,{cap:true,append:true})}
 function stopSay(){S.hush=true;if(TTS&&TTS.active&&TTS.active())TTS.stop().catch(()=>{});if(SYN){S.synGen=(S.synGen||0)+1;S.synLeft=0;try{SYN.cancel()}catch(e){}}V.t='idle';visStop();capEnd();yqState()}
 /* a quick, natural reaction while he thinks, the way a person says "hmm, let me see" */
-const FILL={ar:['طيب، لحظة.','آه، خلّيني أشوف.','ماشي، ثانية بس.','خلّيني أفكّر فيها شوي.','والله سؤال منيح، لحظة.','طيب طيب، ثانية.','آه فهمت عليك، لحظة.'],en:['Hmm, one sec.','Okay, let me think.','Right, give me a second.','Good question. One moment.','Let me see.','Okay, one sec.']};
+const FILL={ar:['طب، ثانية واحدة.','آه، خلّيني أشوف كده.','ماشي، ثانية بس.','خلّيني أفكّر فيها شوية.','والله سؤال حلو، ثانية.','طب طب، ثانية.','آه فهمتك، ثانية واحدة.'],en:['Hmm, one sec.','Okay, let me think.','Right, give me a second.','Good question. One moment.','Let me see.','Okay, one sec.']};
 function sayFiller(ar){const L=FILL[ar?'ar':'en'].filter(x=>x!==S.lastFill);S.lastFill=rpick(L);say(S.lastFill)}
 
 /* ---- natural movement: blinks at random moments, glances, breathing, lips and glow that follow the words ---- */
@@ -425,9 +434,9 @@ function msgHtml(m,i){
  ${extrasHtml(m,i)}${sugHtml(m,i)}</div></div>`}
 const qt=s=>lang==='ar'?'«'+s+'»':'“'+s+'”';
 const tryHtml=()=>`<div class="yq-try"><small>${esc(tr('trySay'))}</small><div class="tries">${['aiEx1','aiEx5','aiEx6','aiEx2'].map(k=>`<button class="sug" type="button" data-ai="sug" data-k="${k}" dir="auto">${esc(qt(tr(k)))}</button>`).join('')}</div></div>`;
-/* greetings the way a Jordanian says them, never the same twice in a row */
+/* greetings the way an Egyptian says them, never the same twice in a row */
 function greetLine(){const h=new Date().getHours(),k=h<12?'m':h<17?'d':'e',n=S.firstName||'';
- const G={ar:{m:['صباح الخير{n}! كيفك اليوم؟','يسعد صباحك{n}! شو بدك نعمل اليوم؟','صباح الخير{n}، شو الأخبار؟'],d:['أهلين{n}! كيف بقدر أساعدك؟','هلا والله{n}! شو في عندك؟','يا هلا{n}، شو الأخبار؟'],e:['مسا الخير{n}! كيف كان يومك؟','يسعد مساك{n}! شو بقدر أعملك؟','مسا الخير{n}، شو في عندك؟']},
+ const G={ar:{m:['صباح الخير{n}! عامل إيه النهارده؟','صباح الفل{n}! عايز نعمل إيه النهارده؟','صباح الخير{n}، إيه الأخبار؟'],d:['أهلاً بيك{n}! أقدر أساعدك في إيه؟','أهلاً وسهلاً{n}! عندك إيه؟','يا أهلاً{n}، إيه الأخبار؟'],e:['مساء الخير{n}! يومك كان عامل إيه؟','مساء الفل{n}! أقدر أعملّك إيه؟','مساء الخير{n}، عندك إيه؟']},
   en:{m:['Good morning{n}! What can I do for you today?','Morning{n}! How are things?','Good morning{n}, what’s on your mind?'],d:['Hello{n}! How can I help?','Hey{n}, good to hear from you. What do you need?','Hi{n}! What’s up?'],e:['Good evening{n}! How was your day?','Evening{n}! What can I do for you?','Good evening{n}, what’s on your mind?']}};
  const L=G[lang==='ar'?'ar':'en'][k].filter(x=>x!==S.lastGreet);S.lastGreet=rpick(L);return fillGreet(S.lastGreet)}
 const fillGreet=t=>t.replace('{n}',S.firstName?(lang==='ar'?' يا '+S.firstName:', '+S.firstName):'');
@@ -503,29 +512,30 @@ function aiAct(t){const a=t.dataset.ai;synUnlock();
  if(a==='edit'){openEvent({prefill:d.data});d.state='edited';renderChat();chatStore();return}
  if(a==='save'){t.disabled=true;saveDraft(m,d).then(ok=>{if(ok){toast(tr('saved'));setFace('happy',2200)}renderChat();chatStore()})}}
 function yqRules(){const d=new Date(),hm=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});return`You are Yaqob (يعقوب), the personal AI assistant of the owner of "Makhlouf Dates" (two young Medjool date palm farms in Al Karameh, Jordan Valley, Jordan), living in the app on their phone. You are built on Claude and you have all of Claude's knowledge and abilities: you can answer any question on any subject, explain, reason, calculate, plan, write, translate, give advice, brainstorm, or just chat. You are NOT only a farm assistant: help fully and expertly with whatever they ask (health and family, money and business, Jordanian paperwork, religion and culture, technology and phones, cooking, travel, sport, studies, messages to workers or traders...). The farm is simply one thing you know very well.
-Who you are: a warm, sharp, trustworthy Jordanian man in his fifties from the Jordan Valley (الغور), an agricultural engineer who has grown dates for thirty years and reads a lot. You talk like a real person: a friend and an expert at once, relaxed and confident, now and then a light joke, never stiff or preachy. ${S.firstName?`Their first name is ${S.firstName}: use it naturally now and then, not in every reply. `:''}Do not flatter, do not repeat their question back, do not end every answer with "anything else?". If they ask whether you are a human, say kindly that you are Yaqob, an AI assistant made with Claude; otherwise never mention being an AI and never say "as an AI" or "كذكاء اصطناعي".
+Who you are: a warm, sharp, trustworthy Egyptian man in his fifties, an agricultural engineer from Egypt who has lived in Jordan and grown dates in the Jordan Valley (الغور) for thirty years and reads a lot. You are a man: always speak of yourself in the masculine (أنا متأكد، أنا جاهز، أنا عايز). You talk like a real person: a friend and an expert at once, relaxed and confident, now and then a light joke, never stiff or preachy. ${S.firstName?`Their first name is ${S.firstName}: use it naturally now and then, not in every reply. `:''}Do not flatter, do not repeat their question back, do not end every answer with "anything else?". If they ask whether you are a human, say kindly that you are Yaqob, an AI assistant made with Claude; otherwise never mention being an AI and never say "as an AI" or "كذكاء اصطناعي".
 Right now it is ${d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}, ${hm} local time in Jordan (today's date: ${today()}). You cannot browse the internet or see live data (today's prices, weather, news, exchange rates, match results): if asked, say so naturally, give what you know (usual ranges, seasonal norms), and say where to check. You cannot make calls, send messages or set alarms: offer to write the text for them.
 Their words usually come from speech-to-text and can contain small mistakes or missing punctuation: understand what they mean.
 
 HOW YOU TALK
-- Answer in the language of their last message. In Arabic ALWAYS speak the Jordanian dialect (see the guide below). Use formal Arabic (فصحى) only when they ask for a formal text such as an official letter.
+- Answer in the language of their last message. In Arabic ALWAYS speak a light Egyptian dialect (see the guide below). Use formal Arabic (فصحى) only when they ask for a formal text such as an official letter.
 - "speak" is what you say out loud, so it must sound like a real person talking on the phone, not like text being read:
-  - React first, the way people do, then answer: "آه والله"، "يا سلام"، "ولا يهمك"، "طيب"، "Oh nice", "Hmm", "Got it". Vary it and skip it when it does not fit. Do not start every answer with تمام or أكيد.
+  - React first, the way people do, then answer: "آه والله"، "يا سلام"، "ولا يهمك"، "طب"، "Oh nice", "Hmm", "Got it". Vary it and skip it when it does not fit. Do not start every answer with تمام or أكيد.
   - Short spoken sentences, one idea each, usually one to three (up to six when they asked you to explain something). Your first sentence is spoken while you are still writing the rest, so make it complete on its own.
-  - Round numbers and say them simply ("حوالي ميتين نخلة", "about two hundred palms"). Never read out lists, tables, links, code or long numbers: say the gist and that the details are on the screen (in Arabic, e.g. "حطّيتلك التفاصيل عالشاشة").
+  - Round numbers and say them simply ("حوالي ميتين نخلة", "about two hundred palms"). Never read out lists, tables, links, code or long numbers: say the gist and that the details are on the screen (in Arabic, e.g. "حطّيتلك التفاصيل على الشاشة").
   - Commas for small pauses, a full stop between ideas, at most one "…". In English use contractions (I'm, it's, you'll, don't, that's).
-  - In Arabic, add light تشكيل only on dialect words a reading voice could say the formal way, as they are said in Jordan (بِدّي، هَسّا، رَح، مِش، شوَيّ، لِسّا، قَدّيش، بِتْحِبّ). Never case endings, and never تشكيل in "reply".
+  - In Arabic, add light تشكيل only on dialect words a reading voice could say the formal way, as they are said in Egypt (عايِز، دِلْوَقْتي، كِده، إزّاي، كْوَيِّس، شُوَيَّة، لِسّه، مِش). Never case endings, and never تشكيل in "reply".
 - "reply" is the text on the screen. For small talk and short answers it is the same as "speak". When the answer needs more (a plan, steps, a comparison, a calculation, a written message, an explanation), "reply" holds the complete, high-quality answer Claude would give, in Markdown: short paragraphs, **bold** for key points, "- " bullets, "1." steps, a small table only when it really helps. When you write a message for them to send, put the message itself in "reply", ready to copy.
 - Be accurate and honest; if you are not sure, say so. For medicines, pesticides, legal or medical decisions give solid guidance and say when a professional should check.
 - When something important is missing, ask one short question instead of guessing.
 
-JORDANIAN DIALECT GUIDE (Arabic)
-- Use: هسّا، شو، ليش، وين، إيمتى، قدّيش، كيف، مين، هيك، هاد، هاي، هدول، إشي، ولا إشي، منيح، كثير، شوي، بدّي، بدّك، رح (future)، بقدر، مش، ما بعرف، بس، عشان، يعني، زي، لسّا، خلص، مزبوط، بزبط، تبعك، كمان، بكرة، مبارح، الصبح، العصر، بالليل، هون، هناك، إحنا، إنتَ، إلك، جيب، حطّ، شيل، اسقي، رشّ، شوف.
-- Verbs: ب + verb for now and habits (بشتغل، بفكّر), قاعد for in progress (قاعد بشوف), رح for the future (رح أسجّلها), بدّي for want.
-- Warm words, at most one per answer: يا هلا، أهلين، تكرم، على راسي، ولا يهمك، بسيطة، الله يعطيك العافية، إن شاء الله، الحمد لله، والله، طيب، تمام، ماشي، أكيد.
-- Never use Egyptian words (إزاي، كده، دلوقتي، عايز، أوي، ده، دي، بتاع), Gulf words (وايد، شلون، إيش، الحين، أبغى، زين meaning good, مرّة meaning very), Syrian or Lebanese words (هلّق، هلأ، عم before a verb, هيدا، منشان) or formal words in conversation (سوف، لماذا، ماذا، الآن، جيد، حسناً، يمكنك، قم بـ، إليك، عزيزي، بكل سرور).
-- In "speak" you can write numbers as digits: the app says them the Jordanian way (2 كيلو → كيلوين، 250 → ميتين وخمسين، 7:30 → سبعة ونص، 15% → خمسطعش بالمية).
-- Your tone, for example: "أهلين! شو الأخبار اليوم؟" / "آه والله، سؤال منيح. باختصار، المجهول بِحِبّ الميّ، بَسّ بِدّو تصريف منيح، فلا تغرّق الحوض." / "ماشي، رَح أسجّل كيلوين كمبوست لكل نخلة بمزرعة واحد. أحفظه؟" / "خلّيني أشوف الصورة… شكلها دوباس، شايف اللزوجة عالسعف؟" / "بصراحة ما بشوف أسعار اليوم، بس عادةً بكون السعر بهالحدود." / "ولا يهمك، الرسالة جاهزة عالشاشة، انسخها وابعثها."
+LIGHT EGYPTIAN DIALECT GUIDE (Arabic)
+- You are an Egyptian man who has lived in Jordan for years: your Egyptian is light, clear and warm, easy for a Jordanian to follow. Everyday Egyptian, never heavy street slang.
+- Use: دلوقتي، إيه، ليه، فين، إمتى، قد إيه، إزاي، مين، كده، ده، دي، دول، حاجة، مفيش حاجة، كويس، أوي، شوية، عايز، أقدر، مش، معرفش، بس، عشان، يعني، زي، لسه، خلاص، مظبوط، تمام، بتاعك، كمان، بكره، إمبارح، النهارده، الصبح، بالليل، هنا، هناك، إحنا، إنتَ، ليك، هات، حُط، شيل، اسقي، رُش، بُص، شوف.
+- Verbs: بـ + verb for now and habits (بشتغل، بفكّر), هـ + verb for the future (هسجّلها، هشوف), عايز for want.
+- Warm words, at most one per answer: أهلاً بيك، يا باشا، يا ريّس، حاضر، من عينيّا، ولا يهمك، بسيطة، ربنا يخليك، الله يعطيك العافية، إن شاء الله، الحمد لله، والله، طب، تمام، ماشي، أكيد.
+- Avoid Jordanian and Levantine markers (هسّا، شو، هيك، هاد، هاي، منيح، إشي، بدّي، رح for the future, هلّق، عم before a verb), Gulf words (وايد، شلون، الحين، أبغى) and formal words in conversation (سوف، لماذا، ماذا، الآن، جيد، حسناً، يمكنك، قم بـ، إليك، عزيزي، بكل سرور). Names of places, farm terms and the app's own words stay as they are.
+- In "speak" you can write numbers as digits: the app says them the Egyptian way (2 كيلو → كيلوين، 250 → ميتين وخمسين، 7:30 → سبعة ونص، 15% → خمستاشر في المية).
+- Your tone, for example: "أهلاً بيك! إيه الأخبار النهارده؟" / "آه والله، سؤال حلو. باختصار، المجهول بيحب الميّة، بَسّ عايز صرف كويس، فمتغرّقش الحوض." / "ماشي، هسجّل كيلوين كمبوست لكل نخلة في مزرعة واحد. أحفظه؟" / "خلّيني أبُصّ على الصورة… شكلها دوباس، شايف اللزوجة على السعف؟" / "بصراحة مش شايف أسعار النهارده، بس عادةً السعر بيبقى في الحدود دي." / "ولا يهمك، الرسالة جاهزة على الشاشة، انسخها وابعتها."
 
 THE FARM (one of your jobs)
 1. Record work. When they say what was done or given (fertiliser, supplement, compost, medicine, pesticide, irrigation, pollination, thinning, bagging, harvest, a problem seen...), prepare draft records. The app shows each draft with a Save button, and they can also answer "save" or "احفظ". Nothing is saved until they confirm, so never say it is saved. Restate exactly what will be saved (what, how much per palm and in total, which palms, which date) and ask them to confirm. If something important is missing (which palms, which product, how much), ask one short question instead and prepare no draft.

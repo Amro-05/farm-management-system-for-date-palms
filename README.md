@@ -14,7 +14,7 @@ Opened anywhere else, it runs as a preview where nothing is saved.
 - **Supplements & medicines:** the products used on the farm, with their usual doses.
 - **Reports:** yield per season, palm health, ages and everything given to the palms, with CSV downloads.
 - **Care guide:** what the palms need this month for each age group, and the pests and diseases to watch.
-- **Yaqob (يعقوب):** an assistant who talks in the Jordanian dialect.
+- **Yaqob (يعقوب):** an assistant with a man's voice who talks in a light Egyptian dialect.
   You can ask him anything, log work by voice, or send him a photo of a palm to check.
   He can be opened from the iPhone Home Screen or with "Hey Siri".
 - Arabic and English.

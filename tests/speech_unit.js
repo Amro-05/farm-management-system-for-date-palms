@@ -1,6 +1,6 @@
 /* Speech text checks: prints how Yaqob says each sample line (numbers, units, times, palm IDs, dialect marks). Run: node tests/speech_unit.js */
 const fs=require('fs');const all=fs.readFileSync(__dirname+'/../src/yaqob.js','utf8');
-const A=all.indexOf('/* written text -> what a Jordanian'),B=all.indexOf('function sayFiller');if(A<0||B<A)throw new Error('speech section markers not found in src/yaqob.js');
+const A=all.indexOf('/* written text -> what a'),B=all.indexOf('function sayFiller');if(A<0||B<A)throw new Error('speech section markers not found in src/yaqob.js');
 const src=all.slice(A,B);
 const S={},V={},K={},YQ={},SYN=null,TTS=null,YA={},rpick=a=>a[0];
 eval(src+';globalThis.T={speechText,speechClean,speechSay,joNum,stripTk,splitSent,joTime}');

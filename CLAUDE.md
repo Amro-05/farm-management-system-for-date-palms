@@ -13,5 +13,5 @@
   - `events`: the work log.
   - `products`: supplements and medicines.
   - `data/users/<uid>/yaqob`: Yaqob's memory.
-- Yaqob's spoken text (`speak`) may carry light Arabic vowel marks so the voice reads Jordanian words correctly. Text on screen goes through `stripTk`, which removes the marks except the shadda.
+- Yaqob's spoken text (`speak`) may carry light Arabic vowel marks so the voice reads dialect words correctly. Text on screen goes through `stripTk`, which removes the marks except the shadda.
 - Never put the owner's name, email or other personal details in the app, the repository or commit messages.
