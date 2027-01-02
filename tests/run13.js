@@ -2,6 +2,8 @@
    Also checks the finance page: its sums, adding, paying, editing and deleting a record, and the CSV. Exits 1 if any check fails. */
 const {chromium}=require('playwright');const {spawn}=require('child_process');
 const OUT=__dirname+'/out/';require('fs').mkdirSync(OUT,{recursive:true});const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* The sample records are from late 2026 and the Finance page opens on the current year, so each browser's clock starts on this day. */
+const TODAY=new Date('2026-12-20T10:00:00');
 let bad=0;const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?'  '+JSON.stringify(x):''));if(!c)bad++};
 const SEED=()=>{const t=setInterval(()=>{if(!window.__store)return;clearInterval(t);const s=window.__store;
  s.set('events/e1',{type:'fert',date:'2026-12-02',scope:{k:'palms',ids:['F1-03-04']},n:1,product:'NPK 20-20-20',amt:2,unit:'kg',cost:35,by:'u1',at:1});
@@ -11,7 +13,7 @@ const SEED=()=>{const t=setInterval(()=>{if(!window.__store)return;clearInterval
 const WRITE='[data-act=log],[data-act=logPalm],[data-act=logSel],[data-act=hsheet],[data-act=hsheetSel],[data-act=editPalm],[data-act=editSel],[data-act=quick],[data-act=bulk],[data-act=plantGap],[data-act=undoAdd],[data-act=evEdit],[data-act=evDel],[data-act=useProd],[data-act=editProd],[data-act=addProd],[data-act=settings],[data-act=finAdd],[data-act=finEdit],[data-act=finPay],[data-m=add],label.btn:has(input[data-act=photo])';
 (async()=>{const srv=spawn('python3',['-m','http.server','8765','--directory',__dirname+'/../public'],{stdio:'ignore'});await sleep(900);
 try{const b=await chromium.launch();const U='http://localhost:8765/index.html';
- const open=async(role,hash,vp,noMock)=>{const c=await b.newContext({viewport:vp||{width:1300,height:860}});
+ const open=async(role,hash,vp,noMock)=>{const c=await b.newContext({viewport:vp||{width:1300,height:860}});await c.clock.install({time:TODAY});
   if(!noMock){await c.addInitScript(r=>{window.__cfg={role:r}},role);await c.addInitScript({path:__dirname+'/mock.js'});await c.addInitScript(SEED)}
   const p=await c.newPage();const e=[];p.on('pageerror',x=>e.push(String(x)));await p.goto(U+(hash||''));await sleep(2300);return{c,p,e}};
  const vis=(p,sel)=>p.$$eval(sel,els=>els.filter(e=>e.getClientRects().length>0).length);
@@ -118,7 +120,7 @@ try{const b=await chromium.launch();const U='http://localhost:8765/index.html';
   await p.click('[data-act=finAdd][data-k=inc]');await sleep(300);
   await p.fill('#ffm [name=desc]','Half-typed sale');await p.fill('#ffm [name=qty]','100');await p.fill('#ffm [name=price]','4.5');await p.selectOption('#ffm [name=pst]','part');await p.fill('#ffm [name=paid]','200');
   const snap=await p.evaluate(()=>window.__hotFn&&window.__hotFn());ok(snap&&snap.fin&&snap.fin.kind==='inc'&&snap.fin.vals.desc==='Half-typed sale','what is being typed is kept for the reload',snap&&snap.fin);await c.close();
-  const c2=await b.newContext({viewport:{width:1300,height:860}});await c2.addInitScript(h=>{window.__cfg={role:'owner',hot:h}},snap);await c2.addInitScript({path:__dirname+'/mock.js'});await c2.addInitScript(SEED);
+  const c2=await b.newContext({viewport:{width:1300,height:860}});await c2.clock.install({time:TODAY});await c2.addInitScript(h=>{window.__cfg={role:'owner',hot:h}},snap);await c2.addInitScript({path:__dirname+'/mock.js'});await c2.addInitScript(SEED);
   const p2=await c2.newPage();const e2=[];p2.on('pageerror',x=>e2.push(String(x)));await p2.goto(U+'#finance');await sleep(2300);
   const back=await p2.evaluate(()=>{const F=document.querySelector('#ffm');return F&&{kind:(document.querySelector('#ffK .on')||{}).dataset.k,desc:F.desc.value,qty:F.qty.value,price:F.price.value,amount:F.amount.value,pst:F.pst.value,paid:F.paid.value,paidShown:F.paid.getClientRects().length>0}});
   ok(back&&back.kind==='inc'&&back.desc==='Half-typed sale'&&back.amount==='450'&&back.pst==='part'&&back.paid==='200'&&back.paidShown,'after the reload the form opens again with what was typed',back);
